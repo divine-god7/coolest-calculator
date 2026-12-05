@@ -1,2 +1,2 @@
 # coolest-calculator
-I made this calculator for fun and to do prank on my friends. Because this calculator only gives wrong answers. In next update i will change the background and the theme of cursor.
+I made this calculator using html and css for fun and to do prank on my friends. Because this calculator only gives wrong answers. In next update i will change the background and the theme of cursor. I used Vercel to deploy this project. It shuffles the text provided in the code on every question, but it has some special calculations like 0+0 gives still broke and all...
