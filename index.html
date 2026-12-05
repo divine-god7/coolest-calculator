@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coolest Calculator Ever 🤣</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <h1>Coolest Calculator Ever 🤣</h1>
+      <p>This Calculator Can't be Wrong....</p>
+    </header>
+
+    <div class="calc-card">
+      <div class="display">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+      </div>
+
+      <div class="quip" id="quip">Go ahead</div>
+
+      <div class="grid">
+        <button class="clear" data-action="clear">C</button>
+        <button class="op" data-action="back">⌫</button>
+        <button class="op" data-value=".">.</button>
+        <button class="op" data-value="/">÷</button>
+
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="op" data-value="*">×</button>
+
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="op" data-value="-">−</button>
+
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="op" data-value="+">+</button>
+
+        <button data-value="0">0</button>
+        <button data-value="00">00</button>
+        <button class="equals" data-action="equals">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const exprEl = document.getElementById("expression");
+    const resultEl = document.getElementById("result");
+    const quipEl = document.getElementById("quip");
+
+    let currentInput = "";
+    let justEvaluated = false;
+
+    const textAnswer = [
+      "At least 3",
+      "Probably 7",
+      "Too much",
+      "Ask Google",
+      "Idk man",
+      "Maths is fake",
+      "Yes",
+      "Developer failed in Maths",
+      "42 (always)",
+      "More than 2",
+      "Error (I'm lazy)",
+      "Just guess it",
+      "Close enough"
+    ];
+
+    const quip = [
+      "Math is not everything, broo",
+      "Trust me, I checked twice",
+      "Use your fingers next time",
+      "Source: it came to me in a dream",
+      "Numbers are just a social construct anyway",
+      "Close enough for goverment work",
+      "I'm a calculator, not a miracle worker",
+      "Don't check that on another app",
+      "You really needed a calculator for that?",
+      "My brain hurts, take this and leave"
+    ];
+
+    const easterEggs = {
+      "1+1": { ans: "11", quip: "String concatenation, look it up" },
+      "2+2": { ans: "5", quip: "Big Brother said so" },
+      "9+10": { ans: "21", quip: "Certified classic" },
+      "0+0": { ans: "Still broke", quip: "Nothing from nothing leaves nothing" }
+    };
+
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const formatDisplay = (str) => str.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+
+    function updateScreen(text, isSmall = false) {
+      resultEl.textContent = text || "0";
+      resultEl.classList.toggle("small-text", isSmall || String(text).length > 12);
+    }
+
+    function appendValue(val) {
+      const isOperator = ["+", "-", "*", "/"].includes(val);
+
+      if (justEvaluated) {
+        currentInput = "";
+        exprEl.textContent = "";
+        justEvaluated = false;
+      }
+
+      const lastChar = currentInput.slice(-1);
+      if (isOperator && ["+", "-", "*", "/"].includes(lastChar)) {
+        currentInput = currentInput.slice(0, -1) + val;
+      } else {
+        currentInput += val;
+      }
+
+      updateScreen(formatDisplay(currentInput));
+    }
+
+    function clearAll() {
+      currentInput = "";
+      justEvaluated = false;
+      exprEl.textContent = "";
+      updateScreen("0");
+      quipEl.textContent = "Fresh start. Still won't be right though.";
+    }
+
+    function backspace() {
+      if (justEvaluated) {
+        clearAll();
+        return;
+      }
+      currentInput = currentInput.slice(0, -1);
+      updateScreen(formatDisplay(currentInput));
+    }
+
+    function calculateFunny() {
+      if (!currentInput.trim()) {
+        updateScreen("Nothing?", true);
+        quipEl.textContent = "Type some numbers first, genius.";
+        return;
+      }
+
+      const cleaned = currentInput.replace(/\s+/g, "");
+      exprEl.textContent = formatDisplay(cleaned) + " =";
+      justEvaluated = true;
+
+      if (/\/0(?!\.)/.test(cleaned)) {
+        updateScreen("Nice try", true);
+        quipEl.textContent = "I'm not opening a black hole today.";
+        return;
+      }
+
+      if (easterEggs[cleaned]) {
+        updateScreen(easterEggs[cleaned].ans, isNaN(Number(easterEggs[cleaned].ans)));
+        quipEl.textContent = easterEggs[cleaned].quip;
+        return;
+      }
+
+      let realVal;
+      try {
+        realVal = Function(`"use strict"; return (${cleaned})`)();
+      } catch {
+        updateScreen("Huh?", true);
+        quipEl.textContent = "Even I know that's not valid math.";
+        return;
+      }
+
+      if (Math.random() < 0.5 && Number.isFinite(realVal)) {
+        const offsets = [-7, -3, -2, -1, 1, 2, 3, 7, 13, 42];
+        const fakeNum = Math.round((realVal + pickRandom(offsets)) * 100) / 100;
+        updateScreen(String(fakeNum));
+      } else {
+        updateScreen(pickRandom(textAnswer), true);
+      }
+
+      quipEl.textContent = pickRandom(quip);
+    }
+
+    document.querySelector(".grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const { action, value } = btn.dataset;
+      if (action === "clear") clearAll();
+      else if (action === "back") backspace();
+      else if (action === "equals") calculateFunny();
+      else if (value) appendValue(value);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.key >= "0" && e.key <= "9") || ["+", "-", "*", "/", "."].includes(e.key)) {
+        appendValue(e.key);
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculateFunny();
+      } else if (e.key === "Backspace") {
+        backspace();
+      } else if (e.key === "Escape") {
+        clearAll();
+      }
+    });
+  </script>
+</body>
+</html>
